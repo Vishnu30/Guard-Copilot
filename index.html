@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MyGate Guard Copilot – Concept Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-block">
+        <div class="logo-square">
+          <span class="logo-gate">⋂</span>
+        </div>
+        <div class="logo-text">
+          <div class="logo-title">Guard Copilot</div>
+          <div class="logo-subtitle">AI decision layer on top of MyGate Guard</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge beta">Concept demo</span>
+        <span class="header-tagline">Static prototype · Showcases product thinking, flows & data contracts</span>
+      </div>
+    </header>
+
+    <!-- Differentiation strip -->
+    <section class="strip-differentiation">
+      <div class="strip-pill">
+        <span class="pill-label">What this adds beyond MyGate today</span>
+        <ul class="pill-points">
+          <li>Remembers frequent visitors & likely flats</li>
+          <li>Suggests 1-tap auto-fill for guards</li>
+          <li>Flags unusual timing / flat as anomalies</li>
+          <li>Surfaces guard-facing metrics at gate</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Main layout -->
+    <main class="app-main">
+      <!-- Sidebar nav -->
+      <nav class="sidebar">
+        <button class="nav-item active" data-target="live-gate">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">Live gate</span>
+        </button>
+        <button class="nav-item" data-target="visitors">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">Visitors</span>
+        </button>
+        <button class="nav-item" data-target="insights">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Insights</span>
+        </button>
+      </nav>
+
+      <!-- Content -->
+      <section class="content">
+        <!-- LIVE GATE VIEW -->
+        <div class="view active" id="live-gate">
+          <div class="grid-two">
+            <!-- Left column: flow -->
+            <div class="column">
+              <div class="card card-compact">
+                <div class="card-header">
+                  <h2>Step 1 – Capture & identify</h2>
+                  <span class="chip chip-soft">AI assist</span>
+                </div>
+                <p class="card-desc">
+                  In a real deployment, Copilot would sit on top of MyGate's camera / ANPR / ID scan.
+                  Here, click once to simulate a captured vehicle / visitor and an AI match from the last 30 days.
+                </p>
+                <button id="simulateCaptureBtn" class="btn-primary">
+                  ⚡ Simulate ID / plate capture
+                </button>
+                <div id="captureSummary" class="capture-summary hidden">
+                  <div class="capture-label">Copilot recognised:</div>
+                  <div class="capture-data">
+                    <span id="captureName"></span> •
+                    <span id="captureType"></span> •
+                    <span id="captureVisitCount"></span> visits (30d)
+                  </div>
+                  <div id="captureFootnote" class="capture-footnote"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Step 2 – Guard confirms details</h2>
+                  <span class="chip">Guard view</span>
+                </div>
+                <form class="visitor-form" onsubmit="return false;">
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="visitorName">Visitor name</label>
+                      <input id="visitorName" type="text" placeholder="Start typing name…" autocomplete="off" />
+                      <div id="nameSuggestion" class="field-suggestion hidden"></div>
+                    </div>
+                    <div class="form-field">
+                      <label for="visitorType">Type</label>
+                      <select id="visitorType">
+                        <option value="">Select type</option>
+                        <option value="Delivery">Delivery partner</option>
+                        <option value="Staff">Household staff</option>
+                        <option value="Guest">Guest</option>
+                        <option value="Vendor">Vendor</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="phone">Phone</label>
+                      <input id="phone" type="tel" placeholder="+91…" />
+                    </div>
+                    <div class="form-field">
+                      <label for="flat">Flat / unit</label>
+                      <input id="flat" type="text" placeholder="e.g. B-1203" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="resident">Resident (optional)</label>
+                      <input id="resident" type="text" placeholder="Resident name…" />
+                    </div>
+                    <div class="form-field">
+                      <label for="purpose">Purpose</label>
+                      <input id="purpose" type="text" placeholder="e.g. Food delivery" />
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button id="acceptAISuggestions" type="button" class="btn-ghost">
+                      ✅ Apply AI suggestions
+                    </button>
+                    <button id="logEntryBtn" type="button" class="btn-primary">
+                      ✔ Log entry
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right column: live AI + API + anomalies -->
+            <div class="column">
+              <div class="card">
+                <div class="card-header">
+                  <h2>AI at this gate – live</h2>
+                </div>
+                <ul id="aiHighlights" class="insights-list"></ul>
+              </div>
+
+              <div class="card card-compact">
+                <div class="card-header">
+                  <h2>Recent entries (simulated)</h2>
+                  <span id="todayProcessingTime" class="chip chip-soft">Avg: –</span>
+                </div>
+                <div class="table-wrapper">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Visitor</th>
+                        <th>Flat</th>
+                        <th>Type</th>
+                        <th>From AI?</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentEntriesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card card-compact">
+                <div class="card-header">
+                  <h2>API payload viewer (sample)</h2>
+                </div>
+                <p class="api-desc">
+                  Copilot acts like a thin AI layer between guard UI and MyGate APIs.
+                  Use this to see <strong>what it would read from MyGate</strong> and
+                  <strong>what it would write back</strong> after guard confirmation.
+                </p>
+                <div class="api-toggle-row">
+                  <button class="api-toggle active" data-api="ingest">🔄 Read from MyGate → Copilot</button>
+                  <button class="api-toggle" data-api="publish">⬆ Write from Copilot → MyGate</button>
+                </div>
+                <pre id="apiPayload" class="api-payload">// Click “Simulate capture” and “Log entry” to see sample JSON contracts here.</pre>
+              </div>
+
+              <div class="card card-compact">
+                <div class="card-header">
+                  <h2>Anomaly monitor (concept)</h2>
+                </div>
+                <ul id="anomalyList" class="insights-list anomalies"></ul>
+                <div class="anomaly-footnote">
+                  In a full build, these signals would feed RWA / Security dashboards and notification flows.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISITORS VIEW -->
+        <div class="view" id="visitors">
+          <div class="card">
+            <div class="card-header">
+              <h2>Visitor intelligence (last 30 days – sample)</h2>
+              <span class="chip chip-soft">Pattern view</span>
+            </div>
+            <div class="filter-row">
+              <div class="form-field compact">
+                <label for="filterType">Filter by type</label>
+                <select id="filterType">
+                  <option value="All">All</option>
+                  <option value="Delivery">Delivery</option>
+                  <option value="Staff">Staff</option>
+                  <option value="Guest">Guest</option>
+                  <option value="Vendor">Vendor</option>
+                </select>
+              </div>
+              <div class="form-field compact">
+                <label for="filterFrequency">Frequency</label>
+                <select id="filterFrequency">
+                  <option value="All">All</option>
+                  <option value="Frequent">Frequent (&gt; 8 visits)</option>
+                  <option value="New">New (1–2 visits)</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Visitor</th>
+                    <th>Type</th>
+                    <th>Primary flat</th>
+                    <th>Visits (30d)</th>
+                    <th>Usual time band</th>
+                    <th>AI label</th>
+                  </tr>
+                </thead>
+                <tbody id="visitorTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSIGHTS VIEW -->
+        <div class="view" id="insights">
+          <div class="grid-three">
+            <div class="card card-metric">
+              <div class="metric-label">Avg processing time</div>
+              <div id="metricProcessingTime" class="metric-value">–</div>
+              <div class="metric-sub">per visitor today</div>
+            </div>
+            <div class="card card-metric">
+              <div class="metric-label">AI-assisted share</div>
+              <div id="metricAiShare" class="metric-value">–</div>
+              <div class="metric-sub">of entries used Copilot suggestions</div>
+            </div>
+            <div class="card card-metric">
+              <div class="metric-label">Entries today</div>
+              <div id="metricEntriesToday" class="metric-value">0</div>
+              <div class="metric-sub">simulated in this demo</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Processing breakdown – concept view</h2>
+            </div>
+            <div class="breakdown-row">
+              <div class="breakdown-text">
+                <p class="breakdown-line">
+                  <span class="badge-mini badge-ai">AI-assisted</span>
+                  <span id="metricAiAvg">–</span> sec avg
+                </p>
+                <p class="breakdown-line">
+                  <span class="badge-mini badge-manual">Manual</span>
+                  <span id="metricManualAvg">–</span> sec avg
+                </p>
+                <p class="breakdown-note">
+                  In production, this would run per tower / per gate, showing where guards need training
+                  and which communities benefit most from Copilot.
+                </p>
+              </div>
+              <div class="breakdown-bars">
+                <div class="bar-row">
+                  <span>AI</span>
+                  <div class="bar-track">
+                    <div id="barAi" class="bar-fill"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <span>Manual</span>
+                  <div class="bar-track">
+                    <div id="barManual" class="bar-fill bar-manual"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card grid-two-int">
+            <div class="integration-text">
+              <h3>How this would plug into MyGate today</h3>
+              <ol class="integration-list">
+                <li>
+                  <strong>Ingest</strong> – Copilot listens to existing MyGate Guard / ANPR events
+                  (visitor captured, vehicle seen, OTP shared).
+                </li>
+                <li>
+                  <strong>Enrich</strong> – it looks up historic visits for that phone / plate and
+                  generates a ranked list of most likely flats & purposes.
+                </li>
+                <li>
+                  <strong>Assist</strong> – suggestions are surfaced to the guard UI as
+                  “1-tap fill” options (what you see in the Live gate panel).
+                </li>
+                <li>
+                  <strong>Publish</strong> – once guard confirms, Copilot writes a standard
+                  <code>visitor_entry</code> payload back to MyGate’s APIs.
+                </li>
+              </ol>
+            </div>
+            <div class="integration-callout">
+              <h4>Design principle</h4>
+              <p>
+                No core flow changes for residents or guards.
+                Copilot behaves like an <strong>intelligent sidecar</strong>:
+                It reads events, suggests, and then writes back clean data.
+              </p>
+              <p class="integration-note">
+                The sample API payloads on the Live gate view show what this contract could look like in practice.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>What full productisation could include</h2>
+            </div>
+            <ul class="insights-list">
+              <li>
+                🔊 <strong>Voice-first flow for guards</strong> – “Swiggy for B-1203” auto-fills details and triggers resident approval.
+              </li>
+              <li>
+                🚨 <strong>Security anomaly engine</strong> – cross-checks visitor timing, flat patterns and blacklist data, escalates to RWA / security head.
+              </li>
+              <li>
+                🧠 <strong>Community-specific models</strong> – Copilot learns each community’s delivery patterns, staff shifts and visitor peaks.
+              </li>
+              <li>
+                🔗 <strong>Thin integration layer</strong> – consumes MyGate’s existing Guard / Visitor / ANPR APIs, no change to core flows.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Concept prototype – static front-end only. Built to showcase product thinking for a Product Manager role at MyGate.
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
